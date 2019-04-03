@@ -1,0 +1,16 @@
+{
+  "name": "fibonacci-worker",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "redis": "2.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "1.18.10"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  }
+}
