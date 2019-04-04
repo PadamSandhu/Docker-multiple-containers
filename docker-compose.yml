@@ -1,0 +1,62 @@
+version: '3'
+services:
+  postgres:
+    image: 'postgres:11-alpine'
+    environment:
+      - POSTGRES_USER=${PGUSER:-postgres}
+      - POSTGRES_DB=${PGDATABASE:-fibvalues}
+      - POSTGRES_PASSWORD=${PGPASSWORD}
+  redis:
+    image: 'redis:5-alpine'
+  api:
+    build:
+      dockerfile: Dockerfile.dev
+      context: ./server
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - /app/node_modules
+      - ./server:/app
+    environment:
+      - PORT=${PORT:-5000}
+      - FIB_MAX_INDEX=${FIB_MAX_INDEX:-40}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - PGUSER=${PGUSER:-postgres}
+      - PGHOST=${PGHOST:-postgres}
+      - PGDATABASE=${PGDATABASE:-fibvalues}
+      - PGPASSWORD=${PGPASSWORD}
+      - PGPORT=${PGPORT:-5432}
+  worker:
+    build:
+      dockerfile: Dockerfile.dev
+      context: ./worker
+    depends_on:
+      - redis
+    volumes:
+      - /app/node_modules
+      - ./worker:/app
+    environment:
+      - FIB_MAX_INDEX=${FIB_MAX_INDEX:-40}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+  client:
+    build:
+      dockerfile: Dockerfile.dev
+      context: ./client
+    volumes:
+      - /app/node_modules
+      - ./client:/app
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+  nginx:
+    restart: always
+    build:
+      dockerfile: Dockerfile.dev
+      context: ./nginx
+    depends_on:
+      - api
+      - client
+    ports:
+      - '3050:80'
