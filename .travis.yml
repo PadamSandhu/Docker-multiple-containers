@@ -1,0 +1,35 @@
+sudo: required
+language: node_js
+node_js:
+  - '10'
+services:
+  - docker
+
+install:
+  - npm install
+
+script:
+  - npm test
+
+after_success:
+  - docker build -t "$DOCKER_NAMESPACE/multi-client" ./client
+  - docker build -t "$DOCKER_NAMESPACE/multi-nginx" ./nginx
+  - docker build -t "$DOCKER_NAMESPACE/multi-server" ./server
+  - docker build -t "$DOCKER_NAMESPACE/multi-worker" ./worker
+  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_ID" --password-stdin
+  - docker push "$DOCKER_NAMESPACE/multi-client"
+  - docker push "$DOCKER_NAMESPACE/multi-nginx"
+  - docker push "$DOCKER_NAMESPACE/multi-server"
+  - docker push "$DOCKER_NAMESPACE/multi-worker"
+
+deploy:
+  provider: elasticbeanstalk
+  region: $AWS_REGION
+  app: $EB_APP_NAME
+  env: $EB_ENV_NAME
+  bucket_name: $EB_BUCKET_NAME
+  bucket_path: docker-multi
+  on:
+    branch: master
+  access_key_id: $AWS_ACCESS_KEY
+  secret_access_key: $AWS_SECRET_KEY

@@ -1,0 +1,20 @@
+{
+  "name": "docker-multiple-containers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-container Fibonacci calculation pipeline orchestrated with Docker Compose, Nginx, Express, PostgreSQL, Redis, and React.",
+  "license": "MIT",
+  "scripts": {
+    "test": "mocha \"test/**/*.test.js\" --exit"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.16.4",
+    "pg": "7.9.0",
+    "redis": "2.8.0"
+  },
+  "devDependencies": {
+    "mocha": "6.0.2",
+    "supertest": "4.0.2"
+  }
+}
