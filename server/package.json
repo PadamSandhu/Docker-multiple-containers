@@ -1,0 +1,19 @@
+{
+  "name": "fibonacci-api-server",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.16.4",
+    "pg": "7.9.0",
+    "redis": "2.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "1.18.10"
+  },
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js"
+  }
+}
