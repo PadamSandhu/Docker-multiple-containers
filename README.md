@@ -1,8 +1,18 @@
 # Multi-Container Fibonacci Pipeline
 
-Nginx listening on 3050 proxies requests to a React front end, Express back end, Postgres and Redis. A separate Node process listens for jobs on a Redis pub-sub channel. When a user requests a Fibonacci number, an entry is made in Redis recording that number as pending, if not already present, before queuing the job. This prevents re-queuing and overwriting results if, for example, the worker is very quick to respond, or multiple identical requests are received.
+![docker-compose](https://img.shields.io/badge/docker--compose-v3-2496ED?style=flat) ![node](https://img.shields.io/badge/node-12%2B-339933?style=flat)
 
-## Quick Start
+This uses 5 containers via Docker Compose. Nginx listens on port 3050 and proxies requests from the web browser to the front-end React app, and any requests starting with `/api/` to the back-end Express app. Indices are stored in Postgres. A Node process listens for messages on a Redis channel and calculates the corresponding Fibonacci number.
+
+![Multi-container Nginx, Express API, Redis pub/sub, and Postgres worker topology](docs/architecture.svg)
+
+## Deduplicating jobs with `HSETNX`
+
+The back-end will first attempt to set a `'pending'` key for that index in Redis using `HSETNX`. This prevents multiple jobs being queued if the user clicks quickly, or if there are multiple simultaneous requests for the same index. It also prevents calculating the number again if it has already been calculated. No index greater than `FIB_MAX_INDEX` (`40`) will be accepted, returning 422.
+
+## Running locally & with Compose
+
+To test, copy `.env.example` to `.env` and run the tests using Mocha, or start all containers and access at `http://localhost:3050`:
 
 ```bash
 cp .env.example .env
@@ -10,32 +20,3 @@ npm install
 npm test
 docker-compose up --build
 ```
-
-## Scripts
-
-| Script | Command |
-| --- | --- |
-| `npm test` | `mocha "test/**/*.test.js" --exit` |
-
-## Environment
-
-```ini
-PORT=5000
-FIB_MAX_INDEX=40
-REDIS_HOST=redis
-REDIS_PORT=6379
-PGUSER=postgres
-PGHOST=postgres
-PGDATABASE=fibvalues
-PGPASSWORD=postgres_local_dev
-PGPORT=5432
-DOCKER_NAMESPACE=example
-AWS_REGION=us-east-2
-EB_APP_NAME=multi-docker
-EB_ENV_NAME=MultiDocker-env
-EB_BUCKET_NAME=elasticbeanstalk-artifacts-bucket
-```
-
-## License
-
-MIT

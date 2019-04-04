@@ -1,0 +1,56 @@
+digraph DockerMultiContainers {
+  rankdir=LR;
+  bgcolor="#f8fafc";
+  pad="0.32";
+  nodesep=0.42;
+  ranksep=0.55;
+  fontname="Helvetica Neue";
+  node [fontname="Helvetica Neue", fontsize=10.5, style=filled, fillcolor="#ffffff", color="#0284c7", fontcolor="#0f172a", penwidth=1.4];
+  edge [fontname="Helvetica Neue", fontsize=9.5, color="#334155", fontcolor="#334155"];
+
+  browser [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#475569", label="Browser Client\nlocalhost:3050"];
+
+  subgraph cluster_compose {
+    label="Docker Compose (5 Containers)";
+    style="rounded,filled";
+    fillcolor="#eff6ff";
+    color="#0284c7";
+    fontcolor="#0c4a6e";
+    fontsize=11;
+
+    nginx [shape=component, fillcolor="#ffffff", color="#0284c7", label="nginx (:80)\n/ -> client\n/api/* -> api"];
+
+    subgraph cluster_services {
+      label="Application Containers";
+      style="dashed,filled";
+      fillcolor="#ffffff";
+      color="#0284c7";
+      fontcolor="#0369a1";
+      fontsize=10.5;
+
+      client [shape=box, fillcolor="#f0f9ff", color="#0284c7", label="client\nReact SPA (:3000)"];
+      api [shape=box, fillcolor="#f0f9ff", color="#0284c7", label="api\nExpress Server (:5000)"];
+      worker [shape=Mrecord, fillcolor="#fffbeb", color="#d97706", label="{worker|Redis Pub/Sub Listener\nfib(n) Calculator}"];
+    }
+
+    subgraph cluster_data {
+      label="State & Messaging";
+      style="solid,filled";
+      fillcolor="#ffffff";
+      color="#64748b";
+      fontcolor="#334155";
+      fontsize=10.5;
+
+      redis [shape=cylinder, fillcolor="#fef2f2", color="#dc2626", fontcolor="#991b1b", label="redis (:6379)\nPending Guard + Pub/Sub"];
+      pg [shape=cylinder, fillcolor="#eef2ff", color="#4338ca", fontcolor="#312e81", label="postgres (:5432)\nfibvalues Table"];
+    }
+  }
+
+  browser -> nginx [color="#0284c7"];
+  nginx -> client [label="/", color="#0284c7"];
+  nginx -> api [label="/api/*", color="#0284c7"];
+  api -> pg [label="INSERT / SELECT", color="#4338ca"];
+  api -> redis [label="HSETNX + PUBLISH", color="#dc2626"];
+  redis -> worker [label="message event", color="#dc2626"];
+  worker -> redis [label="HSET fib(n)", style=dashed, color="#dc2626"];
+}
